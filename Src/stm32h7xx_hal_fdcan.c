@@ -261,6 +261,7 @@ static const uint8_t DLCtoBytes[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 
 /** @addtogroup FDCAN_Private_Functions_Prototypes
   * @{
   */
+static void FDCAN_DisableUnusedInterruptLines(const FDCAN_HandleTypeDef *hfdcan);
 static HAL_StatusTypeDef FDCAN_CalculateRamBlockAddresses(FDCAN_HandleTypeDef *hfdcan);
 static void FDCAN_CopyMessageToRAM(const FDCAN_HandleTypeDef *hfdcan, const FDCAN_TxHeaderTypeDef *pTxHeader,
                                    const uint8_t *pTxData, uint32_t BufferIndex);
@@ -5174,7 +5175,6 @@ HAL_StatusTypeDef HAL_FDCAN_ActivateNotification(FDCAN_HandleTypeDef *hfdcan, ui
   */
 HAL_StatusTypeDef HAL_FDCAN_DeactivateNotification(FDCAN_HandleTypeDef *hfdcan, uint32_t InactiveITs)
 {
-  uint32_t ITLineSelection;
   HAL_FDCAN_StateTypeDef state = hfdcan->State;
 
   /* Check function parameters */
@@ -5197,19 +5197,7 @@ HAL_StatusTypeDef HAL_FDCAN_DeactivateNotification(FDCAN_HandleTypeDef *hfdcan, 
       CLEAR_REG(hfdcan->Instance->TXBCIE);
     }
 
-    ITLineSelection = hfdcan->Instance->ILS;
-
-    if ((hfdcan->Instance->IE | ITLineSelection) == ITLineSelection)
-    {
-      /* Disable Interrupt line 0 */
-      CLEAR_BIT(hfdcan->Instance->ILE, FDCAN_INTERRUPT_LINE0);
-    }
-
-    if ((hfdcan->Instance->IE & ITLineSelection) == 0U)
-    {
-      /* Disable Interrupt line 1 */
-      CLEAR_BIT(hfdcan->Instance->ILE, FDCAN_INTERRUPT_LINE1);
-    }
+    FDCAN_DisableUnusedInterruptLines(hfdcan);
 
     /* Return function status */
     return HAL_OK;
@@ -5283,7 +5271,6 @@ HAL_StatusTypeDef HAL_FDCAN_TT_ActivateNotification(FDCAN_HandleTypeDef *hfdcan,
   */
 HAL_StatusTypeDef HAL_FDCAN_TT_DeactivateNotification(FDCAN_HandleTypeDef *hfdcan, uint32_t InactiveTTITs)
 {
-  uint32_t ITLineSelection;
   HAL_FDCAN_StateTypeDef state = hfdcan->State;
 
   /* Check function parameters */
@@ -5295,19 +5282,7 @@ HAL_StatusTypeDef HAL_FDCAN_TT_DeactivateNotification(FDCAN_HandleTypeDef *hfdca
     /* Disable the selected TT interrupts */
     __HAL_FDCAN_TT_DISABLE_IT(hfdcan, InactiveTTITs);
 
-    ITLineSelection = hfdcan->ttcan->TTILS;
-
-    if ((hfdcan->ttcan->TTIE | ITLineSelection) == ITLineSelection)
-    {
-      /* Disable Interrupt line 0 */
-      CLEAR_BIT(hfdcan->Instance->ILE, FDCAN_INTERRUPT_LINE0);
-    }
-
-    if ((hfdcan->ttcan->TTIE & ITLineSelection) == 0U)
-    {
-      /* Disable interrupt line 1 */
-      CLEAR_BIT(hfdcan->Instance->ILE, FDCAN_INTERRUPT_LINE1);
-    }
+    FDCAN_DisableUnusedInterruptLines(hfdcan);
 
     /* Return function status */
     return HAL_OK;
@@ -6112,6 +6087,37 @@ uint32_t HAL_FDCAN_GetError(const FDCAN_HandleTypeDef *hfdcan)
 /** @defgroup FDCAN_Private_Functions FDCAN Private Functions
   * @{
   */
+
+/**
+  * @brief  Disable interrupt lines unused by both FDCAN and time-triggered interrupts.
+  * @param  hfdcan FDCAN handle.
+  * @retval None
+  */
+static void FDCAN_DisableUnusedInterruptLines(const FDCAN_HandleTypeDef *hfdcan)
+{
+  uint32_t enabled = hfdcan->Instance->IE;
+  uint32_t selection = hfdcan->Instance->ILS;
+  uint32_t line0 = enabled & ~selection;
+  uint32_t line1 = enabled & selection;
+
+  if (IS_FDCAN_TT_INSTANCE(hfdcan->Instance))
+  {
+    enabled = hfdcan->ttcan->TTIE;
+    selection = hfdcan->ttcan->TTILS;
+    line0 |= enabled & ~selection;
+    line1 |= enabled & selection;
+  }
+
+  if (line0 == 0U)
+  {
+    CLEAR_BIT(hfdcan->Instance->ILE, FDCAN_INTERRUPT_LINE0);
+  }
+
+  if (line1 == 0U)
+  {
+    CLEAR_BIT(hfdcan->Instance->ILE, FDCAN_INTERRUPT_LINE1);
+  }
+}
 
 /**
   * @brief  Calculate each RAM block start address and size
