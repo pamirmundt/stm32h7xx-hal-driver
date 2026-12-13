@@ -2629,7 +2629,10 @@ HAL_StatusTypeDef HAL_SD_ConfigSpeedBusOperation(SD_HandleTypeDef *hsd, uint32_t
             hsd->ErrorCode |= HAL_SD_ERROR_UNSUPPORTED_FEATURE;
             status = HAL_ERROR;
           }
-          hsd->Instance->CLKCR |= SDMMC_CLKCR_BUSSPEED;
+          else
+          {
+            hsd->Instance->CLKCR |= SDMMC_CLKCR_BUSSPEED;
+          }
         }
         else
         {
@@ -2649,7 +2652,10 @@ HAL_StatusTypeDef HAL_SD_ConfigSpeedBusOperation(SD_HandleTypeDef *hsd, uint32_t
             hsd->ErrorCode |= HAL_SD_ERROR_UNSUPPORTED_FEATURE;
             status = HAL_ERROR;
           }
-          hsd->Instance->CLKCR |= SDMMC_CLKCR_BUSSPEED;
+          else
+          {
+            hsd->Instance->CLKCR |= SDMMC_CLKCR_BUSSPEED;
+          }
         }
         else
         {
@@ -2669,7 +2675,10 @@ HAL_StatusTypeDef HAL_SD_ConfigSpeedBusOperation(SD_HandleTypeDef *hsd, uint32_t
             hsd->ErrorCode |= HAL_SD_ERROR_UNSUPPORTED_FEATURE;
             status = HAL_ERROR;
           }
-          hsd->Instance->CLKCR |=  SDMMC_CLKCR_BUSSPEED | SDMMC_CLKCR_DDR;
+          else
+          {
+            hsd->Instance->CLKCR |= SDMMC_CLKCR_BUSSPEED | SDMMC_CLKCR_DDR;
+          }
         }
         else
         {
