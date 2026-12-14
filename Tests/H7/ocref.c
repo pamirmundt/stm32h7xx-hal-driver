@@ -1,0 +1,20 @@
+#include <assert.h>
+#include "stm32h7xx.h"
+
+int main(void)
+{
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM1));
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM2));
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM3));
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM4));
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM5));
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM8));
+#if defined(TIM23)
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM23));
+  assert(IS_TIM_OCXREF_CLEAR_INSTANCE(TIM24));
+#endif
+  assert(!IS_TIM_OCXREF_CLEAR_INSTANCE(TIM6));
+  assert(!IS_TIM_OCXREF_CLEAR_INSTANCE(TIM7));
+  assert(!IS_TIM_OCXREF_CLEAR_INSTANCE(TIM12));
+  return 0;
+}
